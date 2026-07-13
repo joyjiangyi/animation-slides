@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animation Slides"
+  short_description: "Create editable 4:3 animated narration slides"
+  default_prompt: "Use $animation-slides to create a 4:3 editable animated slide deck from my approved card copy."

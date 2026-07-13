@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>省钱 Skill｜4:3 视觉语法 Showcase</title>
+  <!--
+    Assumptions
+    - 这是口播视频里的插入卡片，不是演讲型 PPT；单页只承担一个记忆点。
+    - 画布锁定为 1200×900（4:3），由 deck-stage 统一缩放。
+    - 沿用项目既有的暖米白、黑色、橙红与 JioJioJoy 署名。
+    - 视觉母题是 Token 流量：节点、管线、分流与打包，而不是装饰图标。
+  -->
+  <style>
+    :root {
+      --paper: #f3efe7;
+      --paper-hi: #faf7f1;
+      --ink: #1b1814;
+      --muted: #746e65;
+      --line: #cbc2b6;
+      --line-soft: #dfd8ce;
+      --orange: #ff5a1f;
+      --peach: #ffd4c3;
+      --mint: #a8d7c9;
+      --shadow: rgba(45, 34, 22, 0.12);
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", "Menlo", "JetBrains Mono", monospace;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #14120f; }
+
+    deck-stage > section {
+      position: relative;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    deck-stage > section:not(.active) { display: none !important; }
+    deck-stage > section.active { display: block; }
+
+    .slide-content {
+      position: absolute;
+      inset: 0;
+      padding: 76px 84px 70px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .slide-content::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: .42;
+      background-image:
+        linear-gradient(rgba(85, 70, 52, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(85, 70, 52, .055) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .slide-content::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      z-index: -1;
+      border: 1px solid rgba(96, 78, 58, .12);
+      pointer-events: none;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font: 600 15px/1 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .masthead-left { display: flex; align-items: center; gap: 12px; }
+    .brand-square { width: 13px; height: 13px; border-radius: 3px; background: var(--orange); }
+    .page-no { color: var(--orange); }
+
+    .footer {
+      position: absolute;
+      left: 84px;
+      right: 84px;
+      bottom: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      color: var(--muted);
+      font: 600 15px/1 var(--sans);
+    }
+
+    .footer-brand { display: inline-flex; align-items: center; gap: 10px; }
+    .footer-rule { width: 54px; height: 2px; background: var(--ink); opacity: .2; }
+
+    .kicker {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font: 600 18px/1.3 var(--sans);
+      letter-spacing: .02em;
+    }
+
+    h1 {
+      margin: 0;
+      font: 600 70px/1.08 var(--serif);
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+
+    .accent { color: var(--orange); }
+
+    .slide-01 .main-grid {
+      display: flex;
+      align-items: center;
+      min-height: 760px;
+    }
+
+    .slide-01 .copy-block {
+      width: 100%;
+      padding: 18px 34px 0;
+    }
+
+    .slide-01 h1 {
+      width: 100%;
+      max-width: none;
+      font-size: 76px;
+      line-height: 1.2;
+      letter-spacing: -.05em;
+    }
+
+    .slide-01 h1 .line { display: block; white-space: nowrap; }
+    .slide-01 h1 .oversized { margin-top: 16px; font-size: 112px; line-height: 1; }
+
+    .label-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 28px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(250, 247, 241, .6);
+      font: 700 14px/1 var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .label-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+
+    .slide-06 .main-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      min-height: 750px;
+    }
+
+    .slide-06 .copy-block { width: 100%; text-align: center; }
+    .slide-06 .kicker { margin-bottom: 10px; color: var(--ink); font-size: 28px; letter-spacing: .16em; }
+    .slide-06 h1 { max-width: none; font-size: 60px; line-height: 1.08; white-space: nowrap; letter-spacing: .055em; }
+    .slide-06 h1 strong { display: inline-block; margin: 0; color: var(--orange); font-size: inherit; line-height: inherit; letter-spacing: .015em; vertical-align: .025em; }
+
+    .step { opacity: 0; }
+    section.active .step { animation: rise .74s var(--ease) var(--d, .2s) both; }
+    section.active .step.pop-step { animation-name: pop; }
+    .deck-copy { position: relative; z-index: 2; }
+    .deck-copy h1 { font-size: 66px; line-height: 1.12; letter-spacing: .025em; }
+    .deck-copy .hero-line { display: block; margin-top: 10px; color: var(--orange); font-size: 76px; }
+    .mini-note { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; color: var(--muted); font: 650 18px/1.3 var(--sans); letter-spacing: .04em; }
+    .mini-note::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--orange); }
+
+    .slide-02 .main-grid { min-height: 750px; padding-top: 82px; }
+    .slide-02 .deck-copy { text-align: center; }
+    .slide-02 .deck-copy h1 { font-size: 58px; }
+    .slide-02 .deck-copy .hero-line { font-size: 68px; }
+    .token-meter { width: 930px; margin: 76px auto 0; }
+    .token-track { display: flex; height: 128px; overflow: hidden; border: 2px solid var(--ink); border-radius: 24px; background: var(--paper-hi); box-shadow: 12px 14px 0 var(--ink); }
+    .token-need { width: 34%; background: var(--ink); }
+    .token-waste { width: 66%; background: var(--orange); }
+    .token-labels { display: grid; grid-template-columns: 34% 66%; margin-top: 26px; font: 750 18px/1 var(--mono); letter-spacing: .08em; }
+    .token-labels span:first-child { color: var(--ink); }
+    .token-labels span:last-child { color: var(--orange); }
+
+    .slide-03 .main-grid { min-height: 750px; padding-top: 70px; text-align: center; }
+    .slide-03 .deck-copy h1 { font-size: 58px; }
+    .slide-03 .deck-copy .hero-line { font-size: 76px; }
+    .check-flow { width: 790px; height: 280px; margin: 52px auto 0; display: grid; grid-template-columns: 260px 170px 260px; gap: 50px; align-items: center; }
+    .code-stack { position: relative; width: 240px; height: 210px; }
+    .code-card { position: absolute; inset: 0; padding: 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper-hi); box-shadow: 0 18px 36px rgba(45,34,22,.08); }
+    .code-stack.raw .code-card:nth-child(1) { transform: translate(-18px,15px) rotate(-4deg); opacity: .55; }
+    .code-stack.raw .code-card:nth-child(2) { transform: translate(14px,9px) rotate(3deg); opacity: .72; }
+    .code-stack .code-card:last-child { z-index: 2; }
+    .code-line { height: 7px; margin-top: 13px; border-radius: 9px; background: #beb7ad; }
+    .code-line:nth-child(2n) { width: 72%; }
+    .check-gate { width: 126px; height: 126px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--orange); color: #fff; box-shadow: 8px 9px 0 var(--ink); font: 800 56px/1 var(--sans); }
+    .check-gate::before, .check-gate::after { content: ""; position: absolute; width: 48px; height: 3px; background: var(--ink); }
+    .check-gate::before { transform: translateX(-87px); }
+    .check-gate::after { transform: translateX(87px); }
+
+    .slide-04 .main-grid { min-height: 750px; padding-top: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    .slide-04 .deck-copy { width: 100%; text-align: center; }
+    .slide-04 .deck-copy h1 { font-size: 52px; }
+    .slide-04 .deck-copy h1 > .step:first-child { display: block; white-space: nowrap; }
+    .slide-04 .deck-copy .hero-line { font-size: 61px; line-height: 1.18; white-space: nowrap; }
+    .handoff-flow { position: relative; width: 500px; height: 370px; }
+    .flow-node { position: absolute; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--paper-hi); box-shadow: 8px 9px 0 var(--ink); }
+    .link-node { left: 12px; top: 125px; width: 118px; height: 86px; border-radius: 22px; }
+    .link-icon { width: 50px; height: 22px; border: 5px solid var(--orange); border-radius: 999px; transform: rotate(-20deg); }
+    .engine-node { left: 186px; top: 62px; width: 150px; height: 210px; border-radius: 32px; background: var(--orange); }
+    .engine-mark { width: 72px; height: 92px; border: 4px solid #fff; border-radius: 11px; }
+    .engine-mark::before, .engine-mark::after { content: ""; display: block; height: 4px; margin: 20px 13px 0; background: #fff; }
+    .deliver-node { right: 5px; top: 117px; width: 112px; height: 104px; border-radius: 20px; }
+    .deliver-node::before, .deliver-node::after { content: ""; position: absolute; left: 24px; height: 5px; background: #aaa197; }
+    .deliver-node::before { top: 35px; width: 64px; }
+    .deliver-node::after { top: 54px; width: 45px; }
+    .handoff-arrow { position: absolute; top: 165px; width: 56px; height: 4px; background: var(--ink); }
+    .handoff-arrow.a { left: 130px; } .handoff-arrow.b { left: 336px; }
+    .handoff-arrow::after { content: ""; position: absolute; right: 0; top: -6px; width: 13px; height: 13px; border-top: 4px solid var(--ink); border-right: 4px solid var(--ink); transform: rotate(45deg); }
+
+    .slide-05 .main-grid { min-height: 750px; padding-top: 56px; text-align: center; }
+    .slide-05 .deck-copy h1 { font-size: 58px; }
+    .slide-05 .deck-copy .hero-line { font-size: 72px; }
+    .media-flow { width: 850px; margin: 46px auto 0; display: grid; grid-template-columns: 250px 130px 300px; gap: 70px; align-items: center; }
+    .media-inputs { display: flex; gap: 16px; }
+    .media-icon { width: 72px; height: 72px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 18px; background: var(--paper-hi); box-shadow: 5px 6px 0 var(--ink); }
+    .wave { display: flex; align-items: center; gap: 4px; }
+    .wave i { width: 4px; border-radius: 4px; background: var(--orange); } .wave i:nth-child(1),.wave i:nth-child(5){height:14px}.wave i:nth-child(2),.wave i:nth-child(4){height:31px}.wave i:nth-child(3){height:45px}
+    .play { width: 0; height: 0; border-top: 17px solid transparent; border-bottom: 17px solid transparent; border-left: 28px solid var(--orange); margin-left: 6px; }
+    .doc-icon { width: 30px; height: 40px; border: 4px solid var(--orange); border-radius: 4px; }
+    .process-hub { width: 130px; height: 130px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 32px; background: var(--orange); box-shadow: 8px 9px 0 var(--ink); }
+    .process-hub::before { content: ""; width: 48px; height: 48px; border: 4px dashed #fff; border-radius: 50%; }
+    .output-list { display: grid; gap: 14px; }
+    .output-pill { padding: 14px 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-hi); color: var(--ink); font: 650 18px/1 var(--sans); box-shadow: 4px 5px 0 var(--ink); }
+
+    .slide-07 .main-grid { min-height: 750px; padding-top: 62px; text-align: center; }
+    .slide-07 .deck-copy h1 { font-size: 58px; }
+    .slide-07 .deck-copy .hero-line { font-size: 80px; }
+    .agent-transfer { width: 760px; height: 285px; margin: 50px auto 0; display: grid; grid-template-columns: 230px 220px 230px; gap: 40px; align-items: center; }
+    .agent-window { height: 190px; padding: 28px; border: 2px solid var(--ink); border-radius: 26px; background: var(--paper-hi); box-shadow: 9px 10px 0 var(--ink); }
+    .agent-dots { display: flex; gap: 8px; margin-bottom: 32px; } .agent-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .agent-dots i:first-child { background: var(--orange); }
+    .agent-lines i { display: block; height: 7px; margin-top: 15px; border-radius: 6px; background: #bbb3a9; } .agent-lines i:nth-child(2){width:72%}.agent-lines i:nth-child(3){width:86%}
+    .skill-transfer { position: relative; height: 180px; display: grid; place-items: center; }
+    .skill-file { width: 112px; height: 130px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 20px; background: var(--orange); color: #fff; box-shadow: 7px 8px 0 var(--ink); font: 800 18px/1 var(--mono); }
+    .transfer-line { position: absolute; left: -28px; right: -28px; top: 50%; z-index: -1; height: 4px; background: var(--ink); }
+    .transfer-line::after { content: ""; position: absolute; right: 0; top: -7px; width: 15px; height: 15px; border-top: 4px solid var(--ink); border-right: 4px solid var(--ink); transform: rotate(45deg); }
+
+    .subcopy {
+      max-width: 420px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font: 500 22px/1.55 var(--sans);
+    }
+
+    .workflow {
+      position: relative;
+      width: 590px;
+      height: 390px;
+      flex: 0 0 auto;
+    }
+
+    .prompt-stack {
+      position: absolute;
+      left: 0;
+      top: 26px;
+      width: 218px;
+      height: 310px;
+    }
+
+    .prompt-sheet {
+      position: absolute;
+      inset: 0;
+      padding: 26px 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper-hi);
+      box-shadow: 0 18px 42px rgba(45,34,22,.08);
+    }
+
+    .prompt-sheet.back-a { transform: translate(-18px, 16px) rotate(-4deg); opacity: .55; }
+    .prompt-sheet.back-b { transform: translate(14px, 12px) rotate(3deg); opacity: .7; }
+    .prompt-sheet.front { z-index: 2; }
+    .sheet-title {
+      margin-bottom: 24px;
+      color: var(--orange);
+      font: 700 14px/1 var(--mono);
+      letter-spacing: .08em;
+    }
+    .text-line { height: 7px; margin-top: 13px; border-radius: 9px; background: #c7c0b6; }
+    .text-line:nth-child(3n) { width: 72%; }
+    .text-line:nth-child(4n) { width: 88%; }
+
+    .pack-arrow {
+      position: absolute;
+      left: 225px;
+      top: 176px;
+      width: 95px;
+      height: 4px;
+      background: var(--ink);
+    }
+    .pack-arrow::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -7px;
+      width: 16px;
+      height: 16px;
+      border-top: 4px solid var(--ink);
+      border-right: 4px solid var(--ink);
+      transform: rotate(45deg);
+    }
+    .skill-package {
+      position: absolute;
+      right: 0;
+      top: 70px;
+      width: 245px;
+      height: 245px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 42px;
+      background: var(--orange);
+      color: #fffaf2;
+      box-shadow: 16px 18px 0 var(--ink);
+    }
+
+    .package-inner { text-align: center; }
+    .package-icon {
+      position: relative;
+      width: 74px;
+      height: 58px;
+      margin: 0 auto 24px;
+      border: 3px solid currentColor;
+      border-radius: 8px;
+    }
+    .package-icon::before,
+    .package-icon::after { content: ""; position: absolute; background: currentColor; }
+    .package-icon::before { left: 14px; right: 14px; top: 15px; height: 3px; }
+    .package-icon::after { left: 14px; right: 27px; top: 29px; height: 3px; }
+    .package-title { font: 800 30px/1 var(--mono); letter-spacing: -.03em; }
+    .line,
+    .label-chip,
+    .slide-06 .kicker,
+    .slide-06 h1,
+    .prompt-stack,
+    .pack-arrow,
+    .skill-package { opacity: 0; }
+
+    .active .slide-01 .line:first-child,
+    .slide-01.active .line:first-child { animation: rise .78s var(--ease) .28s both; }
+    .active .slide-01 .line:nth-child(2),
+    .slide-01.active .line:nth-child(2) { animation: rise .82s var(--ease) 1.12s both; }
+    .active .slide-01 .label-chip,
+    .slide-01.active .label-chip { animation: rise .55s var(--ease) 2.02s both; }
+
+    .active .slide-06 .kicker,
+    .slide-06.active .kicker { animation: rise .55s var(--ease) .25s both; }
+    .active .slide-06 h1,
+    .slide-06.active h1 { animation: rise .8s var(--ease) .88s both; }
+    .active .prompt-stack { animation: stackIn .8s var(--ease) 1.76s both; }
+    .active .pack-arrow { animation: wireIn .55s var(--ease) 2.58s both; }
+    .active .skill-package { animation: packageIn .82s var(--ease) 3.20s both; }
+
+    @keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.72) rotate(-5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes nodeIn { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+    @keyframes wireIn { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+    @keyframes ringIn { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+    @keyframes stackIn { from { opacity: 0; transform: translateX(-25px) rotate(-3deg); } to { opacity: 1; transform: translateX(0) rotate(0); } }
+    @keyframes packageIn { from { opacity: 0; transform: translateX(35px) scale(.7) rotate(7deg); box-shadow: 0 0 0 var(--ink); } to { opacity: 1; transform: translateX(0) scale(1) rotate(0); box-shadow: 16px 18px 0 var(--ink); } }
+
+    .editor-launch {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10002;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: rgba(24,22,19,.86);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      font: 600 13px/1 var(--sans);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    body.ui-awake .editor-launch,
+    .editor-launch:focus-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .editor-panel {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 10003;
+      width: 348px;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 20px;
+      background: rgba(24,22,19,.96);
+      color: #f8f4ed;
+      box-shadow: 0 22px 70px rgba(0,0,0,.36);
+      font-family: var(--sans);
+      backdrop-filter: blur(18px);
+    }
+
+    .editor-panel[hidden] { display: none; }
+    .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .editor-head strong { font-size: 15px; }
+    .editor-status { color: #b9b0a4; font-size: 12px; }
+    .editor-selected {
+      margin-bottom: 14px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.07);
+      color: #ff8b63;
+      font-size: 12px;
+    }
+
+    .editor-field { display: grid; gap: 7px; margin-top: 12px; }
+    .editor-field > span { color: #c6bdb1; font-size: 12px; }
+    .editor-field textarea,
+    .editor-field input,
+    .editor-field select {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 9px;
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      outline: none;
+      font: 500 13px/1.35 var(--sans);
+    }
+    .editor-field textarea { min-height: 68px; resize: vertical; padding: 9px 10px; }
+    .editor-field input,
+    .editor-field select { height: 36px; padding: 0 9px; }
+    .editor-field textarea:focus,
+    .editor-field input:focus,
+    .editor-field select:focus { border-color: #ff6b36; box-shadow: 0 0 0 2px rgba(255,90,31,.2); }
+
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px; }
+    .editor-actions button {
+      min-height: 38px;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      font: 600 13px/1 var(--sans);
+      cursor: pointer;
+    }
+    .editor-actions .primary { background: var(--orange); }
+    .editor-actions .wide { grid-column: 1 / -1; }
+    .editor-hint { margin: 12px 0 0; color: #928a80; font-size: 11px; line-height: 1.5; }
+
+    body.is-editing .line,
+    body.is-editing .label-chip,
+    body.is-editing .slide-06 .kicker,
+    body.is-editing .slide-06 h1,
+    body.is-editing .prompt-stack,
+    body.is-editing .pack-arrow,
+    body.is-editing .skill-package,
+    body.is-editing .step {
+      opacity: 1 !important;
+      animation: none !important;
+    }
+
+    body.is-editing .editable-text {
+      cursor: pointer;
+      outline: 1px dashed rgba(255,90,31,.58);
+      outline-offset: 5px;
+    }
+    body.is-editing .editable-text:hover { outline-color: var(--orange); background: rgba(255,90,31,.07); }
+    body.is-editing .editable-text.is-selected {
+      outline: 3px solid var(--orange);
+      outline-offset: 6px;
+      background: rgba(255,90,31,.11);
+    }
+
+    deck-stage { transition: transform .28s var(--ease); }
+    body.is-editing deck-stage {
+      transform: translateX(168px) scale(.72);
+      transform-origin: center center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+    }
+
+    @media print {
+      .editor-launch, .editor-panel { display: none !important; }
+      deck-stage > section,
+      deck-stage > section:not(.active) { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <deck-stage width="1200" height="900">
+    <section class="slide-01" data-screen-label="01 Over Design">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="copy-block">
+            <h1>
+              <span class="line editable-text" data-edit-id="s01-title-line-1" data-edit-label="第01页·标题第一行">大多数 Agent AI 的毛病</span>
+              <span class="line oversized"><span class="accent editable-text" data-edit-id="s01-title-line-2" data-edit-label="第01页·标题第二行">喜欢过度设计</span></span>
+            </h1>
+            <div class="label-chip editable-text" data-edit-id="s01-label" data-edit-label="第01页·英文标签">OVER DESIGN</div>
+          </div>
+        </main>
+
+        <footer class="footer">
+          <span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s01-watermark" data-edit-label="第01页·水印">JioJioJoy</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <section class="slide-02" data-screen-label="02 Token Wasted">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="deck-copy">
+            <h1>
+              <span class="step editable-text" style="--d:.25s" data-edit-id="s02-title-line-1" data-edit-label="第02页·标题第一行">Token 一大半</span>
+              <span class="hero-line step editable-text" style="--d:1.05s" data-edit-id="s02-title-line-2" data-edit-label="第02页·标题第二行">都浪费在没必要的东西上</span>
+            </h1>
+          </div>
+          <div class="token-meter">
+            <div class="token-track">
+              <div class="token-need step" style="--d:1.95s"></div>
+              <div class="token-waste step" style="--d:2.65s"></div>
+            </div>
+            <div class="token-labels">
+              <span class="step editable-text" style="--d:3.35s" data-edit-id="s02-needed" data-edit-label="第02页·真正需要">真正需要</span>
+              <span class="step editable-text" style="--d:4.05s" data-edit-id="s02-wasted" data-edit-label="第02页·WASTED">WASTED</span>
+            </div>
+          </div>
+        </main>
+        <footer class="footer"><span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s02-watermark" data-edit-label="第02页·水印">JioJioJoy</span></span></footer>
+      </div>
+    </section>
+
+    <section class="slide-03" data-screen-label="03 Check Mechanism">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="deck-copy">
+            <h1>
+              <span class="step editable-text" style="--d:.25s" data-edit-id="s03-title-line-1" data-edit-label="第03页·标题第一行">植入一套检查机制</span>
+              <span class="hero-line step editable-text" style="--d:1.05s" data-edit-id="s03-title-line-2" data-edit-label="第03页·标题第二行">优化写代码逻辑</span>
+            </h1>
+            <span class="mini-note step editable-text" style="--d:1.85s" data-edit-id="s03-note" data-edit-label="第03页·辅助文字">不需要手动调用</span>
+          </div>
+          <div class="check-flow">
+            <div class="code-stack raw step" style="--d:2.55s">
+              <div class="code-card"></div><div class="code-card"></div>
+              <div class="code-card"><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div></div>
+            </div>
+            <div class="check-gate step pop-step" style="--d:3.35s">✓</div>
+            <div class="code-stack step" style="--d:4.15s">
+              <div class="code-card"><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div></div>
+            </div>
+          </div>
+        </main>
+        <footer class="footer"><span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s03-watermark" data-edit-label="第03页·水印">JioJioJoy</span></span></footer>
+      </div>
+    </section>
+
+    <section class="slide-04" data-screen-label="04 NotebookLM Handoff">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="deck-copy">
+            <h1>
+              <span class="step" style="--d:.25s"><span class="editable-text" data-edit-id="s04-title-prefix" data-edit-label="第04页·标题中文">把链接传给</span>&nbsp;<span class="accent editable-text" data-edit-id="s04-title-notebooklm" data-edit-label="第04页·NotebookLM">NotebookLM</span></span>
+              <span class="hero-line step editable-text" style="--d:1.10s" data-edit-id="s04-title-line-2" data-edit-label="第04页·标题第二行">分析不放在 Agent 里做</span>
+            </h1>
+            <span class="mini-note step editable-text" style="--d:1.95s" data-edit-id="s04-note" data-edit-label="第04页·辅助文字">Agent 只需要返回交付物</span>
+          </div>
+          <div class="handoff-flow">
+            <div class="flow-node link-node step pop-step" style="--d:2.65s"><div class="link-icon"></div></div>
+            <div class="handoff-arrow a step" style="--d:3.25s"></div>
+            <div class="flow-node engine-node step pop-step" style="--d:3.80s"><div class="engine-mark"></div></div>
+            <div class="handoff-arrow b step" style="--d:4.45s"></div>
+            <div class="flow-node deliver-node step pop-step" style="--d:5.00s"></div>
+          </div>
+        </main>
+        <footer class="footer"><span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s04-watermark" data-edit-label="第04页·水印">JioJioJoy</span></span></footer>
+      </div>
+    </section>
+
+    <section class="slide-05" data-screen-label="05 Run in NotebookLM">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="deck-copy">
+            <h1>
+              <span class="step" style="--d:.25s"><span class="accent editable-text" data-edit-id="s05-media-podcast" data-edit-label="第05页·播客">播客</span>&nbsp;&nbsp;<span class="accent editable-text" data-edit-id="s05-media-video" data-edit-label="第05页·视频">视频</span>&nbsp;&nbsp;<span class="accent editable-text" data-edit-id="s05-media-pdf" data-edit-label="第05页·PDF">PDF</span></span>
+              <span class="hero-line step editable-text" style="--d:1.05s" data-edit-id="s05-title-line-2" data-edit-label="第05页·标题第二行">都先丢给它跑完</span>
+            </h1>
+          </div>
+          <div class="media-flow">
+            <div class="media-inputs">
+              <div class="media-icon step pop-step" style="--d:1.85s"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="media-icon step pop-step" style="--d:2.25s"><div class="play"></div></div>
+              <div class="media-icon step pop-step" style="--d:2.65s"><div class="doc-icon"></div></div>
+            </div>
+            <div class="process-hub step pop-step" style="--d:3.30s"></div>
+            <div class="output-list">
+              <div class="output-pill step editable-text" style="--d:3.95s" data-edit-id="s05-output-analysis" data-edit-label="第05页·分析">分析</div>
+              <div class="output-pill step editable-text" style="--d:4.45s" data-edit-id="s05-output-summary" data-edit-label="第05页·总结">总结</div>
+              <div class="output-pill step editable-text" style="--d:4.95s" data-edit-id="s05-output-infographic" data-edit-label="第05页·生成信息图">生成信息图</div>
+            </div>
+          </div>
+        </main>
+        <footer class="footer"><span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s05-watermark" data-edit-label="第05页·水印">JioJioJoy</span></span></footer>
+      </div>
+    </section>
+
+    <section class="slide-06" data-screen-label="06 Package as Skill">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="copy-block">
+            <p class="kicker editable-text" data-edit-id="s06-kicker" data-edit-label="第06页·第一句">省重复劳动</p>
+            <h1><span class="title-nowrap"><span class="editable-text" data-edit-id="s06-title-prefix" data-edit-label="第06页·标题中文">第二次就打包成</span>&nbsp;<strong class="editable-text" data-edit-id="s06-title-skill" data-edit-label="第06页·标题 Skill">Skill</strong></span></h1>
+          </div>
+
+          <div class="workflow" aria-label="长提示词被打包为一个 Skill">
+            <div class="prompt-stack">
+              <div class="prompt-sheet back-a"></div>
+              <div class="prompt-sheet back-b"></div>
+              <div class="prompt-sheet front">
+                <div class="sheet-title editable-text" data-edit-id="s06-prompt-label" data-edit-label="第06页·提示词标签">REPEATED PROMPT</div>
+                <div class="text-line"></div><div class="text-line"></div>
+                <div class="text-line"></div><div class="text-line"></div>
+                <div class="text-line"></div><div class="text-line"></div>
+                <div class="text-line"></div><div class="text-line"></div>
+              </div>
+            </div>
+            <div class="pack-arrow"></div>
+            <div class="skill-package">
+              <div class="package-inner">
+                <div class="package-icon"></div>
+                <div class="package-title editable-text" data-edit-id="s06-package-label" data-edit-label="第06页·图形 Skill">SKILL</div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer class="footer">
+          <span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s06-watermark" data-edit-label="第06页·水印">JioJioJoy</span></span>
+        </footer>
+
+      </div>
+    </section>
+
+    <section class="slide-07" data-screen-label="07 Load Skill Anywhere">
+      <div class="slide-content">
+        <main class="main-grid">
+          <div class="deck-copy">
+            <h1>
+              <span class="step" style="--d:.25s"><span class="editable-text" data-edit-id="s07-title-prefix" data-edit-label="第07页·换一个">换一个</span>&nbsp;<span class="editable-text" data-edit-id="s07-title-agent" data-edit-label="第07页·Agent">Agent</span></span>
+              <span class="hero-line step" style="--d:1.05s"><span class="editable-text" data-edit-id="s07-title-load" data-edit-label="第07页·直接加载">直接加载</span>&nbsp;<span class="editable-text" data-edit-id="s07-title-skill" data-edit-label="第07页·Skill">Skill</span></span>
+            </h1>
+            <span class="mini-note step editable-text" style="--d:1.85s" data-edit-id="s07-note" data-edit-label="第07页·辅助文字">不用从头解释</span>
+          </div>
+          <div class="agent-transfer">
+            <div class="agent-window step" style="--d:2.55s"><div class="agent-dots"><i></i><i></i><i></i></div><div class="agent-lines"><i></i><i></i><i></i></div></div>
+            <div class="skill-transfer">
+              <div class="transfer-line step" style="--d:3.25s"></div>
+              <div class="skill-file step pop-step editable-text" style="--d:3.85s" data-edit-id="s07-skill-file" data-edit-label="第07页·图形 Skill">SKILL</div>
+            </div>
+            <div class="agent-window step" style="--d:4.55s"><div class="agent-dots"><i></i><i></i><i></i></div><div class="agent-lines"><i></i><i></i><i></i></div></div>
+          </div>
+        </main>
+        <footer class="footer"><span class="footer-brand"><span class="brand-square"></span><span class="editable-text" data-edit-id="s07-watermark" data-edit-label="第07页·水印">JioJioJoy</span></span></footer>
+      </div>
+    </section>
+  </deck-stage>
+
+  <button class="editor-launch" id="editorLaunch" type="button" aria-label="进入编辑模式">编辑</button>
+
+  <aside class="editor-panel" id="editorPanel" hidden aria-label="文字编辑器">
+    <div class="editor-head">
+      <strong>可编辑模式</strong>
+      <span class="editor-status" id="editorStatus">未保存</span>
+    </div>
+    <div class="editor-selected" id="editorSelected">请点击画面中的文字</div>
+
+    <label class="editor-field">
+      <span>文案内容</span>
+      <textarea id="editText" disabled></textarea>
+    </label>
+
+    <div class="editor-grid">
+      <label class="editor-field"><span>字号 px</span><input id="editFontSize" type="number" min="8" max="240" step="1" disabled></label>
+      <label class="editor-field"><span>字距 px</span><input id="editLetterSpacing" type="number" min="-10" max="60" step="0.5" disabled></label>
+      <label class="editor-field"><span>行高</span><input id="editLineHeight" type="number" min="0.7" max="3" step="0.05" disabled></label>
+      <label class="editor-field"><span>字重</span><select id="editFontWeight" disabled><option value="400">常规 400</option><option value="500">中等 500</option><option value="600">半粗 600</option><option value="700">粗体 700</option><option value="800">特粗 800</option><option value="900">黑体 900</option></select></label>
+      <label class="editor-field"><span>水平位置 X</span><input id="editX" type="number" min="-500" max="500" step="1" disabled></label>
+      <label class="editor-field"><span>垂直位置 Y</span><input id="editY" type="number" min="-500" max="500" step="1" disabled></label>
+    </div>
+
+    <label class="editor-field">
+      <span>文字对齐</span>
+      <select id="editAlign" disabled><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select>
+    </label>
+
+    <div class="editor-actions">
+      <button id="editorSave" type="button">保存修改</button>
+      <button id="editorReset" type="button">重置选中</button>
+      <button class="primary wide" id="editorExit" type="button">保存并退出编辑模式</button>
+    </div>
+    <p class="editor-hint">点击任意虚线文字即可单独编辑。按 E 进入编辑，按 Esc 保存并退出。</p>
+  </aside>
+
+  <script src="deck_stage.js"></script>
+  <script>
+    (() => {
+      const storageKey = `saving-skill-card-editor-v1:${location.pathname}`;
+      const editableItems = Array.from(document.querySelectorAll('[data-edit-id]'));
+      const defaults = new Map(editableItems.map((element) => [element.dataset.editId, {
+        text: element.textContent,
+        style: element.getAttribute('style') || ''
+      }]));
+
+      const launch = document.getElementById('editorLaunch');
+      const panel = document.getElementById('editorPanel');
+      const selectedLabel = document.getElementById('editorSelected');
+      const status = document.getElementById('editorStatus');
+      const controls = {
+        text: document.getElementById('editText'),
+        fontSize: document.getElementById('editFontSize'),
+        letterSpacing: document.getElementById('editLetterSpacing'),
+        lineHeight: document.getElementById('editLineHeight'),
+        fontWeight: document.getElementById('editFontWeight'),
+        x: document.getElementById('editX'),
+        y: document.getElementById('editY'),
+        align: document.getElementById('editAlign')
+      };
+      let selected = null;
+      let uiTimer = null;
+
+      const numeric = (value, fallback = 0) => {
+        const number = parseFloat(value);
+        return Number.isFinite(number) ? number : fallback;
+      };
+
+      const setControlsDisabled = (disabled) => {
+        Object.values(controls).forEach((control) => { control.disabled = disabled; });
+      };
+
+      const markDirty = () => { status.textContent = '未保存'; };
+
+      const selectElement = (element) => {
+        if (selected) selected.classList.remove('is-selected');
+        selected = element;
+        selected.classList.add('is-selected');
+        setControlsDisabled(false);
+        const computed = getComputedStyle(selected);
+        controls.text.value = selected.textContent;
+        controls.fontSize.value = Math.round(numeric(computed.fontSize));
+        controls.letterSpacing.value = computed.letterSpacing === 'normal' ? 0 : numeric(computed.letterSpacing);
+        controls.lineHeight.value = computed.lineHeight === 'normal' ? 1.2 : (numeric(computed.lineHeight) / Math.max(1, numeric(computed.fontSize))).toFixed(2);
+        controls.fontWeight.value = ['400','500','600','700','800','900'].includes(computed.fontWeight) ? computed.fontWeight : '600';
+        controls.x.value = numeric(selected.style.left);
+        controls.y.value = numeric(selected.style.top);
+        controls.align.value = ['left','center','right'].includes(computed.textAlign) ? computed.textAlign : 'left';
+        selectedLabel.textContent = selected.dataset.editLabel || selected.dataset.editId;
+      };
+
+      const applyControls = () => {
+        if (!selected) return;
+        selected.textContent = controls.text.value;
+        selected.style.fontSize = `${numeric(controls.fontSize.value, 16)}px`;
+        selected.style.letterSpacing = `${numeric(controls.letterSpacing.value)}px`;
+        selected.style.lineHeight = String(numeric(controls.lineHeight.value, 1.2));
+        selected.style.fontWeight = controls.fontWeight.value;
+        selected.style.position = 'relative';
+        selected.style.left = `${numeric(controls.x.value)}px`;
+        selected.style.top = `${numeric(controls.y.value)}px`;
+        selected.style.textAlign = controls.align.value;
+        markDirty();
+      };
+
+      const save = () => {
+        const payload = {};
+        editableItems.forEach((element) => {
+          payload[element.dataset.editId] = {
+            text: element.textContent,
+            style: element.getAttribute('style') || ''
+          };
+        });
+        localStorage.setItem(storageKey, JSON.stringify(payload));
+        status.textContent = '已保存';
+      };
+
+      const restore = () => {
+        try {
+          const payload = JSON.parse(localStorage.getItem(storageKey) || '{}');
+          editableItems.forEach((element) => {
+            const saved = payload[element.dataset.editId];
+            if (!saved) return;
+            element.textContent = saved.text;
+            if (saved.style) element.setAttribute('style', saved.style);
+            else element.removeAttribute('style');
+          });
+          if (Object.keys(payload).length) status.textContent = '已恢复保存内容';
+        } catch (error) {
+          console.warn('无法恢复编辑内容', error);
+        }
+      };
+
+      const setNavigationEnabled = (enabled) => {
+        const stage = document.querySelector('deck-stage');
+        if (!stage || !stage.shadowRoot) return;
+        ['navLeft', 'navRight'].forEach((id) => {
+          const zone = stage.shadowRoot.getElementById(id);
+          if (zone) zone.style.pointerEvents = enabled ? '' : 'none';
+        });
+      };
+
+      const enterEditor = () => {
+        document.body.classList.add('is-editing');
+        panel.hidden = false;
+        launch.hidden = true;
+        setNavigationEnabled(false);
+        if (!selected) {
+          const activeSlide = document.querySelector('deck-stage > section.active');
+          const firstEditable = activeSlide && activeSlide.querySelector('[data-edit-id]');
+          if (firstEditable) selectElement(firstEditable);
+        }
+      };
+
+      const exitEditor = () => {
+        save();
+        document.body.classList.remove('is-editing');
+        panel.hidden = true;
+        launch.hidden = false;
+        setNavigationEnabled(true);
+        if (selected) selected.classList.remove('is-selected');
+        selected = null;
+        setControlsDisabled(true);
+        selectedLabel.textContent = '请点击画面中的文字';
+      };
+
+      editableItems.forEach((element) => {
+        element.addEventListener('click', (event) => {
+          if (!document.body.classList.contains('is-editing')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          selectElement(element);
+        });
+      });
+
+      Object.values(controls).forEach((control) => control.addEventListener('input', applyControls));
+      document.getElementById('editorSave').addEventListener('click', save);
+      document.getElementById('editorExit').addEventListener('click', exitEditor);
+      document.getElementById('editorReset').addEventListener('click', () => {
+        if (!selected) return;
+        const baseline = defaults.get(selected.dataset.editId);
+        selected.textContent = baseline.text;
+        if (baseline.style) selected.setAttribute('style', baseline.style);
+        else selected.removeAttribute('style');
+        selectElement(selected);
+        markDirty();
+      });
+      launch.addEventListener('click', enterEditor);
+      panel.addEventListener('keydown', (event) => event.stopPropagation());
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key.toLowerCase() === 'e' && !event.target.matches('input, textarea, select')) {
+          event.preventDefault();
+          if (document.body.classList.contains('is-editing')) exitEditor();
+          else enterEditor();
+        }
+        if (event.key === 'Escape' && document.body.classList.contains('is-editing')) {
+          event.preventDefault();
+          exitEditor();
+        }
+      });
+
+      const wakeUi = () => {
+        document.body.classList.add('ui-awake');
+        clearTimeout(uiTimer);
+        uiTimer = setTimeout(() => {
+          if (!document.body.classList.contains('is-editing')) document.body.classList.remove('ui-awake');
+        }, 1800);
+      };
+      document.addEventListener('mousemove', wakeUi, { passive: true });
+      document.addEventListener('touchstart', wakeUi, { passive: true });
+
+      restore();
+      setControlsDisabled(true);
+      wakeUi();
+    })();
+  </script>
+</body>
+</html>
